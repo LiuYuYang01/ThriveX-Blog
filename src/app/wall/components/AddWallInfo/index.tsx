@@ -19,9 +19,8 @@ import { Cate, Wall } from '@/types/app/wall';
 import { addWallAction } from '@/actions/wall';
 import { getCateListAPI } from '@/api/wall';
 import { Bounce, toast, ToastContainer, ToastOptions } from 'react-toastify';
-import HCaptchaType from '@hcaptcha/react-hcaptcha';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import HCaptcha from '@/components/HCaptcha';
-import { useAppConfig } from '@/components/AppConfigProvider';
 import 'react-toastify/dist/ReactToastify.css';
 
 const toastConfig: ToastOptions = {
@@ -39,13 +38,13 @@ const toastConfig: ToastOptions = {
 export default () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
 
-  const captchaRef = useRef<HCaptchaType>(null);
+  const captchaRef = useRef<TurnstileInstance>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaError, setCaptchaError] = useState<string>('');
   const [showCaptcha, setShowCaptcha] = useState(false);
 
-  const { publicConfig } = useAppConfig();
-  const hasHCaptcha = !!publicConfig?.hcaptcha_key?.key;
+  // 留言默认不展示验证码，交由后端内存限流和审核保护。
+  const hasHCaptcha = true;
 
   const [cateList, setCateList] = useState<Cate[]>([]);
   const getCateList = async () => {
@@ -63,7 +62,7 @@ export default () => {
     event?.preventDefault();
     setCaptchaError('');
 
-    if (hasHCaptcha && !captchaToken) {
+    if (hasHCaptcha && showCaptcha && !captchaToken) {
       setShowCaptcha(true);
       return setCaptchaError('请完成人机验证');
     }
@@ -74,6 +73,11 @@ export default () => {
       h_captcha_response: captchaToken!,
     });
 
+    if (code === 428) {
+      setShowCaptcha(true);
+      setLoading(false);
+      return setCaptchaError('检测到本次提交风险较高，请完成人机验证后再次提交');
+    }
     if (code !== 200) {
       captchaRef.current?.resetCaptcha();
       return toast.error(message, toastConfig);

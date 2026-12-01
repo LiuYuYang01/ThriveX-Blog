@@ -4,13 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { type SubmitHandler } from 'react-hook-form';
 import { Bounce, ToastOptions, toast } from 'react-toastify';
 import { FormProvider, Input, Spinner, Textarea, useForm } from '@/ThriveUI';
-import HCaptchaType from '@hcaptcha/react-hcaptcha';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import HCaptcha from '@/components/HCaptcha';
 import Show from '@/components/Show';
 import { addRecordCommentAction } from '@/actions/record';
 import { getRecordCommentListAPI } from '@/api/recordComment';
 import { RecordComment } from '@/types/app/recordComment';
-import { useAppConfig } from '@/components/AppConfigProvider';
 
 interface Props {
   recordId: number;
@@ -44,13 +43,13 @@ export default function RecordCommentPanel({ recordId, onCountChange }: Props) {
   const [showForm, setShowForm] = useState(true);
   const [commentId, setCommentId] = useState(0);
   const [placeholder, setPlaceholder] = useState('写评论…');
-  const captchaRef = useRef<HCaptchaType>(null);
+  const captchaRef = useRef<TurnstileInstance>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaError, setCaptchaError] = useState('');
   const [showCaptcha, setShowCaptcha] = useState(false);
 
-  const { publicConfig } = useAppConfig();
-  const hasHCaptcha = !!publicConfig?.hcaptcha_key?.key;
+  // 公开评论不再强制展示验证码，避免打断正常互动。
+  const hasHCaptcha = true;
 
   const methods = useForm<CommentForm>({ defaultValues: { content: '', name: '', email: '', url: '', avatar: '' } });
   const { setValue, setFocus, reset, handleSubmit } = methods;
@@ -100,7 +99,7 @@ export default function RecordCommentPanel({ recordId, onCountChange }: Props) {
 
   const onSubmit: SubmitHandler<CommentForm> = async (data) => {
     setCaptchaError('');
-    if (hasHCaptcha && !captchaToken) {
+    if (hasHCaptcha && showCaptcha && !captchaToken) {
       setShowCaptcha(true);
       setCaptchaError('请完成人机验证');
       return;
@@ -124,6 +123,11 @@ export default function RecordCommentPanel({ recordId, onCountChange }: Props) {
       h_captcha_response: captchaToken,
     });
 
+    if (code === 428) {
+      setShowCaptcha(true);
+      setSubmitting(false);
+      return setCaptchaError('检测到本次提交风险较高，请完成人机验证后再次提交');
+    }
     if (code !== 200) {
       captchaRef.current?.resetCaptcha();
       toast.error('发布评论失败：' + message, toastConfig);

@@ -5,11 +5,10 @@ import { useForm } from 'react-hook-form';
 import { addArticleCommentAction } from '@/actions/article';
 import { Bounce, ToastOptions, toast } from 'react-toastify';
 import { Spinner, Popover, PopoverTrigger, PopoverContent } from '@/ThriveUI';
-import HCaptchaType from '@hcaptcha/react-hcaptcha';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import List from './components/List';
 import HCaptcha from '@/components/HCaptcha';
 import EmojiBag from '@/components/EmojiBag';
-import { useAppConfig } from '@/components/AppConfigProvider';
 import 'react-toastify/dist/ReactToastify.css';
 
 interface Props {
@@ -50,13 +49,13 @@ const CommentForm = ({ articleId }: Props) => {
 
   const commentRef = useRef<{ getCommentList: () => void }>(null);
 
-  const captchaRef = useRef<HCaptchaType>(null);
+  const captchaRef = useRef<TurnstileInstance>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaError, setCaptchaError] = useState<string>('');
   const [showCaptcha, setShowCaptcha] = useState(false);
 
-  const { publicConfig } = useAppConfig();
-  const hasHCaptcha = !!publicConfig?.hcaptcha_key?.key;
+  // 公开评论不再强制展示验证码，避免打断正常互动。
+  const hasHCaptcha = true;
 
   const {
     register,
@@ -77,7 +76,7 @@ const CommentForm = ({ articleId }: Props) => {
   const onSubmit = async (data: CommentForm) => {
     setCaptchaError('');
 
-    if (hasHCaptcha && !captchaToken) {
+    if (hasHCaptcha && showCaptcha && !captchaToken) {
       setShowCaptcha(true);
       return setCaptchaError('请完成人机验证');
     }
@@ -101,6 +100,11 @@ const CommentForm = ({ articleId }: Props) => {
       h_captcha_response: captchaToken,
     });
 
+    if (code === 428) {
+      setShowCaptcha(true);
+      setLoading(false);
+      return setCaptchaError('检测到本次提交风险较高，请完成人机验证后再次提交');
+    }
     if (code !== 200) {
       captchaRef.current?.resetCaptcha();
       return toast.error('发布评论失败：' + message, toastConfig);

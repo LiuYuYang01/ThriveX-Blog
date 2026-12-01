@@ -16,9 +16,8 @@ import { Web, WebType } from '@/types/app/web';
 import { addWebAction } from '@/actions/web';
 import { getWebTypeListAPI } from '@/api/web';
 import { Bounce, toast, ToastOptions } from 'react-toastify';
-import HCaptchaType from '@hcaptcha/react-hcaptcha';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import HCaptcha from '@/components/HCaptcha';
-import { useAppConfig } from '@/components/AppConfigProvider';
 import 'react-toastify/dist/ReactToastify.css';
 
 const toastConfig: ToastOptions = {
@@ -37,13 +36,13 @@ export default () => {
   const [loading, setLoading] = useState(false);
   const { isOpen, onOpen, onClose } = useDisclosure();
 
-  const captchaRef = useRef<HCaptchaType>(null);
+  const captchaRef = useRef<TurnstileInstance>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaError, setCaptchaError] = useState<string>('');
   const [showCaptcha, setShowCaptcha] = useState(false);
 
-  const { publicConfig } = useAppConfig();
-  const hasHCaptcha = !!publicConfig?.hcaptcha_key?.key;
+  // 友链申请默认不展示验证码，避免正常用户被打断。
+  const hasHCaptcha = true;
 
   const [typeList, setTypeList] = useState<WebType[]>([]);
   const getWebTypeList = async () => {
@@ -61,7 +60,7 @@ export default () => {
     event?.preventDefault();
     setCaptchaError('');
 
-    if (hasHCaptcha && !captchaToken) {
+    if (hasHCaptcha && showCaptcha && !captchaToken) {
       setShowCaptcha(true);
       return setCaptchaError('请完成人机验证');
     }
@@ -72,6 +71,11 @@ export default () => {
       createTime: Date.now().toString(),
       h_captcha_response: captchaToken!,
     });
+    if (code === 428) {
+      setShowCaptcha(true);
+      setLoading(false);
+      return setCaptchaError('检测到本次提交风险较高，请完成人机验证后再次提交');
+    }
     if (code !== 200) {
       captchaRef.current?.resetCaptcha();
       setLoading(false);

@@ -12,6 +12,7 @@ export const CACHE_TAGS = {
   comments: 'comments',
   footprints: 'footprints',
   milestones: 'milestones',
+  equipment: 'equipment',
   rss: 'rss',
   albums: 'albums',
 } as const;

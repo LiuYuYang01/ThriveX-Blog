@@ -1,0 +1,423 @@
+/**
+ * 我的设备 · Apple 风格
+ * 设计基准：Apple.com 产品页 + iOS 分组列表
+ * - 4pt 栅格、连续大圆角、SF 字体栈
+ * - 半透明材质（backdrop-filter）+ 克制的层次
+ * - 单一强调色，动效走 spring 缓动
+ */
+
+.eq {
+  // ===== Light tokens =====
+  --eq-bg: #fbfbfd;
+  --eq-surface: #ffffff;
+  --eq-text: #1d1d1f;
+  --eq-text-2: #6e6e73;
+  --eq-text-3: #86868b;
+  --eq-line: rgba(0, 0, 0, 0.07);
+  --eq-accent: #0071e3;
+  --eq-glass: rgba(251, 251, 253, 0.72);
+  --eq-chip: rgba(0, 0, 0, 0.05);
+  --eq-tile-scrim: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 62%);
+  --eq-shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -14px rgba(0, 0, 0, 0.14);
+  --eq-shadow-hover: 0 24px 48px -20px rgba(0, 0, 0, 0.24), 0 4px 12px -6px rgba(0, 0, 0, 0.08);
+
+  --eq-radius-card: 28px;
+  --eq-radius-sm: 18px;
+
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--eq-bg);
+  color: var(--eq-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+// ===== Dark tokens =====
+.dark .eq {
+  --eq-bg: #000000;
+  --eq-surface: #1d1d1f;
+  --eq-text: #f5f5f7;
+  --eq-text-2: #a1a1a6;
+  --eq-text-3: #86868b;
+  --eq-line: rgba(255, 255, 255, 0.12);
+  --eq-accent: #2997ff;
+  --eq-glass: rgba(10, 10, 10, 0.7);
+  --eq-chip: rgba(255, 255, 255, 0.08);
+  --eq-tile-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.34));
+  --eq-shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --eq-shadow-hover: 0 28px 56px -24px rgba(0, 0, 0, 0.9), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+// ===== 顶部氛围光 =====
+.eq__glow {
+  position: absolute;
+  top: -360px;
+  left: 50%;
+  width: min(1240px, 150vw);
+  height: 760px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(0, 113, 227, 0.1), rgba(0, 113, 227, 0) 72%);
+  pointer-events: none;
+}
+
+.dark .eq__glow {
+  background: radial-gradient(closest-side, rgba(41, 151, 255, 0.2), rgba(41, 151, 255, 0) 72%);
+}
+
+// ===== 版心：背景全宽，内容约束 =====
+.eq__shell {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 48px);
+}
+
+// ===== Hero =====
+.eq-hero {
+  position: relative;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 132px 24px 44px;
+  text-align: center;
+}
+
+.eq-hero__eyebrow {
+  margin: 0 0 18px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--eq-text-3);
+}
+
+.eq-hero__title {
+  margin: 0;
+  font-size: clamp(38px, 5.6vw, 64px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.eq-hero__sub {
+  margin: 18px 0 0;
+  font-size: clamp(15px, 1.6vw, 19px);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--eq-text-2);
+}
+
+.eq-hero__meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 30px;
+  font-size: 13px;
+  color: var(--eq-text-3);
+  font-feature-settings: 'tnum';
+
+  b {
+    margin-right: 4px;
+    font-weight: 600;
+    color: var(--eq-text);
+  }
+
+  span + span::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-right: 14px;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.45;
+  }
+}
+
+// ===== 分组 =====
+.eq-section {
+  margin-bottom: clamp(56px, 7vw, 92px);
+}
+
+// 吸顶分组标题条：全宽毛玻璃 + 内容约束
+.eq-section__bar {
+  position: sticky;
+  top: 60px;
+  z-index: 10;
+  margin-bottom: 20px;
+  background: var(--eq-glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--eq-line);
+}
+
+.eq-section__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.eq-section__title {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.eq-section__count {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--eq-chip);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--eq-text-2);
+  font-feature-settings: 'tnum';
+}
+
+.eq-section__lead {
+  max-width: 62ch;
+  margin: 4px 0 24px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--eq-text-2);
+}
+
+// ===== 网格 =====
+.eq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (min-width: 700px) {
+  .eq-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .eq-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+// ===== 设备卡片 =====
+.eq-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--eq-radius-card);
+  background: var(--eq-surface);
+  box-shadow: var(--eq-shadow-rest);
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 420ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .eq-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--eq-shadow-hover);
+  }
+}
+
+.eq-card__media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  padding: 22px;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--eq-tile-scrim);
+    pointer-events: none;
+  }
+}
+
+.eq-card__img {
+  position: relative;
+  z-index: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.14));
+  transition: transform 620ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.dark .eq-card__img {
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.55));
+}
+
+@media (hover: hover) {
+  .eq-card:hover .eq-card__img {
+    transform: scale(1.045);
+  }
+}
+
+.eq-card__fallback {
+  position: relative;
+  z-index: 1;
+  font-size: 42px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: rgba(0, 0, 0, 0.14);
+}
+
+.dark .eq-card__fallback {
+  color: rgba(255, 255, 255, 0.16);
+}
+
+.eq-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 18px 20px 22px;
+}
+
+.eq-card__name {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.eq-card__desc {
+  display: -webkit-box;
+  margin: 7px 0 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--eq-text-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.eq-card__price {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  font-feature-settings: 'tnum';
+  letter-spacing: 0.01em;
+  color: var(--eq-text);
+
+  i {
+    margin-right: 2px;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    color: var(--eq-text-3);
+  }
+}
+
+.eq-card__price--empty {
+  font-weight: 400;
+  color: var(--eq-text-3);
+}
+
+// 移动端收紧
+@media (max-width: 640px) {
+  .eq-card {
+    --eq-radius-card: 22px;
+  }
+
+  .eq-card__media {
+    padding: 14px;
+  }
+
+  .eq-card__body {
+    padding: 14px 14px 16px;
+  }
+
+  .eq-card__name {
+    font-size: 14.5px;
+  }
+
+  .eq-card__desc {
+    margin-top: 5px;
+    font-size: 12px;
+    -webkit-line-clamp: 2;
+  }
+
+  .eq-card__price {
+    padding-top: 12px;
+    font-size: 13px;
+  }
+
+  .eq-card__fallback {
+    font-size: 30px;
+  }
+}
+
+// ===== 空状态 =====
+.eq-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 88px 24px;
+  border-radius: var(--eq-radius-card);
+  background: var(--eq-surface);
+  box-shadow: var(--eq-shadow-rest);
+  text-align: center;
+}
+
+.eq-empty__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--eq-chip);
+  font-size: 24px;
+  color: var(--eq-text-2);
+}
+
+.eq-empty__text {
+  margin: 0;
+  font-size: 15px;
+  color: var(--eq-text-2);
+}
+
+// ===== 页脚注 =====
+.eq-foot {
+  padding: 8px 0 96px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--eq-text-3);
+}
+
+// ===== 无障碍：尊重减少动效 =====
+@media (prefers-reduced-motion: reduce) {
+  .eq-card,
+  .eq-card__img {
+    transition-duration: 0.01ms !important;
+  }
+
+  .eq-card:hover {
+    transform: none;
+  }
+}
